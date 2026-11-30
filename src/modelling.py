@@ -10,7 +10,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVC
 
 from sklearn.metrics import (accuracy_score, precision_score,
@@ -44,7 +43,7 @@ mlflow.set_experiment(experiment_name="Churn Modelling")
 
 with mlflow.start_run():
 
-    model = RandomForestClassifier()
+    model = DecisionTreeClassifier()
 
     def model_run(model: Any, X_train: Any, X_test: Any,
                   y_train: Any, y_test: Any) -> None:
