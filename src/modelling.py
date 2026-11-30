@@ -33,3 +33,10 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 scaler = StandardScaler()
 X_train_scaled, X_test_scaled = scaler.fit_transform(X_train), scaler.transform(X_test)
 
+# Model Training and ML FLow server
+mlflow.set_tracking_uri(uri="http://127.0.0.1:5000")
+mlflow.set_experiment(experiment_name="Churn Modelling")
+
+
+with mlflow.start_run():
+    pass    
