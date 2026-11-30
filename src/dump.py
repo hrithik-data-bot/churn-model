@@ -25,8 +25,7 @@ def upload_csv_to_mongo(csv_file_path: str, database_name: str,
     else:
         print("No data found in CSV.")
 
-    client.close()
-
+    client.close()   
 if __name__ == "__main__":
     upload_csv_to_mongo(csv_file_path="data/churn2.csv",
                         database_name="churn_database",
