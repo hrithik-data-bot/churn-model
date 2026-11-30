@@ -1,16 +1,17 @@
 """modelling and ML Flow Server"""
 
+from typing import Any
 import mlflow
 from mlflow.models import (infer_signature, validate_serving_input,
                            convert_input_example_to_serving_input)
-
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
+from sklearn.linear_model import LogisticRegression
+
 from sklearn.metrics import (accuracy_score, precision_score,
-                             recall_score, f1_score, confusion_matrix,
-                             roc_auc_score)
+                             recall_score, f1_score, confusion_matrix)
 
 from src.dump import load_data_from_mongodb
 
@@ -39,4 +40,34 @@ mlflow.set_experiment(experiment_name="Churn Modelling")
 
 
 with mlflow.start_run():
-    pass    
+
+    model = LogisticRegression()
+
+    def model_run(model: Any, X_train: Any, X_test: Any,
+                  y_train: Any, y_test: Any) -> None:
+        """model and ML Flow run"""
+
+        model.fit(X_train, y_train)
+        y_pred = model.predict(X_test)
+        signature = infer_signature(X_train, model.predict(X_train))
+
+        accuracy, precision = accuracy_score(y_pred=y_pred, y_true=y_test), precision_score(y_pred=y_pred, y_true=y_test)
+        recall, f1 = recall_score(y_pred=y_pred, y_true=y_test), f1_score(y_pred=y_pred, y_true=y_test)
+        cm = confusion_matrix(y_pred=y_pred, y_true=y_test)
+
+        mlflow.log_params(model.get_params())
+        mlflow.log_metric('Accuracy', float(accuracy))
+        mlflow.log_metric('Precision', float(precision))
+        mlflow.log_metric('Recall', float(recall))
+        mlflow.log_metric('F1', float(f1))
+        mlflow.set_tags({"Model": type(model).__name__, "Domain": "Insurance", "ML Model": "Classification"})
+        mlflow.log_dict({"confusion_matrix": cm.tolist(), "labels": ["No Churn", "Churn"]}, "confusion_matrix.json")
+
+        model_info = mlflow.sklearn.log_model(sk_model=model, artifact_path="model", signature=signature,
+                                              input_example=X_train, registered_model_name=type(model).__name__)
+
+        validate_serving_input(model_uri=model_info.model_uri,
+                               serving_input=convert_input_example_to_serving_input(X_train))
+
+    model_run(model, X_train, X_test, y_train, y_test)
+    
