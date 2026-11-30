@@ -1,6 +1,7 @@
 """modelling and ML Flow Server"""
 
 from typing import Any
+from altair import RadialGradient
 import mlflow
 from mlflow.models import (infer_signature, validate_serving_input,
                            convert_input_example_to_serving_input)
@@ -8,7 +9,9 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import SVC
 
 from sklearn.metrics import (accuracy_score, precision_score,
                              recall_score, f1_score, confusion_matrix)
@@ -41,7 +44,7 @@ mlflow.set_experiment(experiment_name="Churn Modelling")
 
 with mlflow.start_run():
 
-    model = LogisticRegression()
+    model = RandomForestClassifier()
 
     def model_run(model: Any, X_train: Any, X_test: Any,
                   y_train: Any, y_test: Any) -> None:
@@ -64,6 +67,7 @@ with mlflow.start_run():
         mlflow.log_dict({"confusion_matrix": cm.tolist(), "labels": ["No Churn", "Churn"]}, "confusion_matrix.json")
 
         model_info = mlflow.sklearn.log_model(sk_model=model, artifact_path="model", signature=signature,
+                                              skops_trusted_types=['sklearn.tree._tree.Tree'],
                                               input_example=X_train, registered_model_name=type(model).__name__)
 
         validate_serving_input(model_uri=model_info.model_uri,
