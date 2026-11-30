@@ -9,7 +9,6 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from sklearn.tree import DecisionTreeClassifier
 from sklearn.svm import SVC
 
 from sklearn.metrics import (accuracy_score, precision_score,
@@ -43,7 +42,7 @@ mlflow.set_experiment(experiment_name="Churn Modelling")
 
 with mlflow.start_run():
 
-    model = DecisionTreeClassifier()
+    model = SVC()
 
     def model_run(model: Any, X_train: Any, X_test: Any,
                   y_train: Any, y_test: Any) -> None:
@@ -72,5 +71,5 @@ with mlflow.start_run():
         validate_serving_input(model_uri=model_info.model_uri,
                                serving_input=convert_input_example_to_serving_input(X_train))
 
-    model_run(model, X_train, X_test, y_train, y_test)
+    model_run(model, X_train_scaled, X_test_scaled, y_train, y_test)
     
