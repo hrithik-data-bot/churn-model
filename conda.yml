@@ -1,0 +1,23 @@
+name: churn-modelling
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.10.6
+  - python-dotenv
+  - autopep8
+  - pylint
+  - ipykernel
+  - numpy
+  - pandas
+  - matplotlib
+  - seaborn
+  - scikit-learn
+  - pip
+  - pip:
+      - tqdm
+      - mlflow
+      - streamlit
+      - pymongo
